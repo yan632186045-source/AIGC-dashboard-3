@@ -108,7 +108,7 @@ table.dt tr:last-child td{border-bottom:none;}
 table.dt tr:hover td{background:#f8fafc;}
 .hi{color:var(--blue);font-weight:700;}.hig{color:var(--green);font-weight:700;}.warn{color:var(--orange);font-weight:700;}.danger{color:var(--red);font-weight:700;}.dim{color:var(--muted);}
 .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:3px;}
-.tag-aigc{background:#dbeafe;color:#1d4ed8;}.tag-kos{background:#dcfce7;color:#15803d;}.tag-top{background:#fef3c7;color:#92400e;}.tag-yxh{background:#f3e8ff;color:#6d28d9;}
+.tag-aigc{background:#dbeafe;color:#1d4ed8;}.tag-jz{background:#ede9fe;color:#6d28d9;}.tag-kos{background:#dcfce7;color:#15803d;}.tag-top{background:#fef3c7;color:#92400e;}.tag-yxh{background:#f3e8ff;color:#6d28d9;}
 .row-top td{background:#fffbeb!important;}
 .pag{display:flex;gap:4px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
 .pg{padding:4px 10px;border:1px solid var(--bdr);border-radius:6px;font-size:12px;cursor:pointer;background:#fff;}
@@ -134,7 +134,7 @@ table.dt tr:hover td{background:#f8fafc;}
   <div class="hdr-row">
     <div class="hdr-title">📊 小红书账号数据看板</div>
     <span class="pill">📢 AIGC营销号·126个账号</span>
-    <span class="pill pill-purple">🎯 AIGC矩阵号·待接入</span>
+    <span class="pill pill-purple">🎯 AIGC矩阵号·30个账号</span>
     <span class="pill pill-teal">📱 KOS个人号·746个账号·6.1–6.14</span>
     <div class="hdr-btns">
       <button class="hbtn" onclick="document.getElementById('kosUpd').click()">📥 更新KOS数据</button>
@@ -206,7 +206,7 @@ table.dt tr:hover td{background:#f8fafc;}
   </div>
   <div class="fb">
     <input class="si" id="allQ" placeholder="🔍 搜索昵称/姓名/系统号…" oninput="rAll()">
-    <select class="fs" id="allType" onchange="rAll()"><option value="">全部类型</option><option value="AIGC">AIGC营销号</option><option value="KOS">KOS个人号</option></select>
+    <select class="fs" id="allType" onchange="rAll()"><option value="">全部类型</option><option value="AIGC">AIGC营销号</option><option value="JZ">AIGC矩阵号</option><option value="KOS">KOS个人号</option></select>
     <select class="fs" id="allSort" onchange="rAll()"><option value="active">私信开口↓⭐</option><option value="leads">留资↓⭐</option><option value="inbound">进线↓</option><option value="notes">发布量↓</option></select>
     <div class="finfo">显示 <strong id="allCnt">-</strong> 条</div>
   </div>
@@ -577,6 +577,15 @@ function rAll(){
       AIGC_ALL.forEach(function(r){rows.push(r);});
     }
   }
+  if(!type||type==='JZ'){
+    var jAgg={};
+    JZ.rows.forEach(function(r){
+      var i=r[1],inf=JZ.info[i];
+      if(!jAgg[i]) jAgg[i]={type:'JZ',uid:JZ.accts[i]||'',nickname:JZ.accts[i]||'',name:(inf&&inf.ag)||'',sysno:'',district:(inf&&inf.dc)||'',inbound:0,active:0,leads:0,notes:0};
+      jAgg[i].notes+=r[2]; jAgg[i].inbound+=r[3]; jAgg[i].active+=r[4]; jAgg[i].leads+=r[5];
+    });
+    Object.values(jAgg).forEach(function(r){rows.push(r);});
+  }
   if(!type||type==='KOS')  KOS.forEach(function(r){rows.push(r);});
   if(q) rows=rows.filter(function(r){return (r.nickname+r.name+r.sysno+(r.district||'')).toLowerCase().indexOf(q)>=0;});
   rows.sort(function(a,b){return b[srt]-a[srt];});
@@ -588,8 +597,10 @@ function rAll(){
   pg.forEach(function(r,i){
     var conv=r.active>0?(r.leads/r.active*100).toFixed(1)+'%':'—';
     var cmp=r.type==='KOS'?findK(r):null;
+    var tagCls=r.type==='AIGC'?'tag-aigc':r.type==='JZ'?'tag-jz':'tag-kos';
+    var tagLbl=r.type==='AIGC'?'AIGC营销号':r.type==='JZ'?'AIGC矩阵号':'KOS个人号';
     h+='<tr><td class="dim">#'+((ALL_PG-1)*PG+i+1)+'</td>'+
-      '<td><span class="tag '+(r.type==='AIGC'?'tag-aigc':'tag-kos')+'">'+r.type+'</span></td>'+
+      '<td><span class="tag '+tagCls+'">'+tagLbl+'</span></td>'+
       '<td><strong>'+r.nickname+'</strong></td>'+
       '<td class="dim">'+(r.name||'—')+'</td>'+
       '<td class="hi">'+fN(r.inbound)+'</td>'+
